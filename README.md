@@ -8,9 +8,21 @@ Version v6.27.0, built with dev donation disabled (donate level 0).
 
 Docker Hub image: `techcf/xmrig` (tags `latest` and the xmrig version, e.g. `v6.27.0`).
 
+By default it mines to `pool.cellfi.sh:443` over TLS, with user and password `changeme`. Set these container variables to override that (on Unraid: "Add another Path, Port, Variable…" → Variable):
+
+| Variable    | Default              | Meaning                          |
+|-------------|----------------------|----------------------------------|
+| `POOL_URL`  | `pool.cellfi.sh:443` | Pool `host:port`                 |
+| `POOL_USER` | `changeme`           | Login / wallet / worker name     |
+| `POOL_PASS` | `changeme`           | Pool password                    |
+| `POOL_TLS`  | `true`               | `false` to connect without TLS   |
+
 ```shell
-docker run --restart unless-stopped -d --privileged techcf/xmrig -o pool.xxx:5555 --tls -u your-wallet-address -p x
+docker run --restart unless-stopped -d --privileged \
+  -e POOL_USER=your-user -e POOL_PASS=your-pass techcf/xmrig
 ```
+
+Any other arguments (Unraid "Post Arguments") are passed on to xmrig, e.g. `--threads=8`. If those arguments set a pool (`-o`/`--url`) or a config file (`-c`/`--config`), the `POOL_*` variables are ignored.
 
 Run it with `--privileged` (on Unraid, turn on "Privileged" under advanced settings). Without it, xmrig can't apply the MSR mod or set up huge pages, and the hashrate will be lower.
 

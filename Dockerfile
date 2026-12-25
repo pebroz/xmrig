@@ -15,5 +15,10 @@ RUN   git clone --depth 1 --branch ${XMRIG_VERSION} https://github.com/xmrig/xmr
       cmake .. -DCMAKE_BUILD_TYPE=Release -DUV_LIBRARY=/usr/lib/x86_64-linux-gnu/libuv.a -DWITH_HWLOC=OFF && \
       make -j"$(nproc)" && mv xmrig / && cd ../../ && rm -rf xmrig-dev
 RUN   apt-get purge -y git build-essential cmake && apt-get autoremove -y && rm -rf /var/lib/apt/lists/**
+ENV   POOL_URL=pool.cellfi.sh:443 \
+      POOL_USER=changeme \
+      POOL_PASS=changeme \
+      POOL_TLS=true
+COPY  --chmod=755 entrypoint.sh /entrypoint.sh
 WORKDIR    /
-ENTRYPOINT ["./xmrig", "--donate-level=0"]
+ENTRYPOINT ["/entrypoint.sh"]
