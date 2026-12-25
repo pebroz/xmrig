@@ -16,7 +16,9 @@ Run it with `--privileged` (on Unraid, turn on "Privileged" under advanced setti
 
 ## Build notes
 
-Build with podman (or docker) and push both tags:
+The image is x86-64 only: the base image is `amd64-noble` and the Dockerfile links against the x86_64 libuv path. Always build for `linux/amd64`. To update xmrig, change `XMRIG_VERSION` in the Dockerfile and use the new version as the tag below.
+
+### Linux (podman)
 
 ```shell
 podman build --format docker --build-arg BUILD_DATE=$(date -u +%Y-%m-%d) \
@@ -25,4 +27,12 @@ podman push docker.io/techcf/xmrig:v6.27.0
 podman push docker.io/techcf/xmrig:latest
 ```
 
-To update xmrig, change `XMRIG_VERSION` in the Dockerfile.
+### macOS on Apple Silicon (colima + buildx)
+
+Builds for x86-64 under emulation, so it's slower than a native build.
+
+```shell
+colima start
+docker-buildx build --platform linux/amd64 --build-arg BUILD_DATE=$(date -u +%Y-%m-%d) \
+  -t techcf/xmrig:v6.27.0 -t techcf/xmrig:latest . --push
+```
